@@ -12,9 +12,9 @@ error StableCoin__NotZeroAddress();
 
 contract StableCoin is ERC20Burnable, Ownable {
 
-    constructor() ERC20("StableCoin", "SBC"){}
+    constructor() ERC20("StableCoin", "SBC") Ownable(msg.sender){}
 
-    function burn(uint256 _amount) public override onlyOwner(
+    function burn(uint256 _amount) public override onlyOwner {
         uint256 balance = balanceOf(msg.sender);
         if(_amount <= 0) {
             revert StableCoin__AmountMustBeGreterThanZero();
@@ -25,6 +25,18 @@ contract StableCoin is ERC20Burnable, Ownable {
         }
 
         super.burn(_amount);
-    )
+    }
+
+    function mint(address _to, uint256 _amount) external onlyOwner returns(bool) {
+        if(_to == address(0)) {
+            revert StableCoin__NotZeroAddress();
+        }
+        if(_amount <= 0 ) {
+            revert StableCoin__AmountMustBeGreterThanZero();
+        }
+
+        _mint(_to, _amount);
+        return true;
+    }
 
 }
